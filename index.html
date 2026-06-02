@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Programme Intelligence Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --g:#00A651;--gd:#007A3D;--gl:#E6F5EE;--gm:#86EFAD;
+  --r:#E53935;--rl:#FDECEA;--rm:#FAAAA7;
+  --a:#F59E0B;--al:#FEF3C7;--am:#FCD34D;
+  --b:#1D6FE8;--bl:#EBF2FD;
+  --sl:#4A154B;--sll:#F4EFF4;
+  --ji:#0052CC;--jil:#E9F0FF;
+  --c50:#F8F9FA;--c100:#F1F3F5;--c200:#E9ECEF;--c300:#DEE2E6;
+  --c400:#CED4DA;--c500:#ADB5BD;--c600:#6C757D;--c700:#495057;--c800:#343A40;--c900:#212529;
+  --rmd:10px;--rlg:14px;--rxl:20px;
+  --sh:0 1px 3px rgba(0,0,0,.06);--shm:0 4px 14px rgba(0,0,0,.09);--shl:0 12px 32px rgba(0,0,0,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#ECEEF2;color:var(--c900);font-size:14px;line-height:1.6;min-height:100vh}
+.nav{background:#fff;border-bottom:1px solid var(--c200);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:200}
+.nav-l{display:flex;align-items:center;gap:10px}
+.nlogo{width:32px;height:32px;background:var(--g);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.nlogo svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.ntitle{font-size:14px;font-weight:700}.nsub{font-size:11px;color:var(--c500)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nbadge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--gl);color:var(--gd)}
+.npulse{width:8px;height:8px;border-radius:50%;background:var(--g);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.shell{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:218px;background:#fff;border-right:1px solid var(--c200);padding:10px 0;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sb-sec{padding:8px 16px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c400)}
+.sb-i{display:flex;align-items:center;gap:9px;padding:8px 14px;font-size:13px;color:var(--c600);cursor:pointer;transition:all .15s;border-left:3px solid transparent;margin:1px 0;background:none;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.sb-i:hover{background:var(--c50);color:var(--c900)}
+.sb-i.on{background:var(--gl);color:var(--gd);border-left-color:var(--g);font-weight:600}
+.sb-i svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.sbb{margin-left:auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sbb.d{background:var(--rl);color:var(--r)}.sbb.o{background:var(--gl);color:var(--gd)}.sbb.w{background:var(--al);color:#92400E}
+.sb-div{height:1px;background:var(--c100);margin:8px 0}
+.main{flex:1;padding:22px;overflow-x:hidden;min-width:0}
+.pane{display:none}.pane.on{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pg-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.pg-title{font-size:19px;font-weight:700}.pg-sub{font-size:12px;color:var(--c500);margin-top:3px}
+.card{background:#fff;border:1px solid var(--c200);border-radius:var(--rlg);box-shadow:var(--sh)}
+.card-hdr{padding:13px 18px;border-bottom:1px solid var(--c100);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-t{font-size:13px;font-weight:600;color:var(--c800);display:flex;align-items:center;gap:7px}
+.card-t svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.card-b{padding:16px 18px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.metric{background:#fff;border:1px solid var(--c200);border-radius:var(--rlg);padding:14px;box-shadow:var(--sh)}
+.mlbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c400);margin-bottom:6px}
+.mval{font-size:26px;font-weight:700;line-height:1;margin-bottom:3px}
+.msub{font-size:11px;color:var(--c500)}
+.mdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:3px}
+.wins-banner{background:var(--g);border-radius:var(--rlg);padding:16px 20px;color:#fff;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.wins-banner h3{font-size:13px;font-weight:700;margin-bottom:7px}
+.wchips{display:flex;flex-wrap:wrap;gap:5px}
+.wchip{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:11px;padding:3px 9px;border-radius:20px}
+.init-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.ic{background:#fff;border:1px solid var(--c200);border-radius:var(--rlg);padding:14px;box-shadow:var(--sh);cursor:pointer;transition:all .18s;border-left:4px solid var(--c300)}
+.ic:hover{box-shadow:var(--shm);transform:translateY(-1px)}
+.ic.ir{border-left-color:var(--r)}.ic.ia{border-left-color:var(--a)}.ic.ig{border-left-color:var(--g)}
+.ic-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px}
+.ic-name{font-size:13px;font-weight:600;color:var(--c800)}.ic-meta{font-size:11px;color:var(--c500);margin-top:1px}
+.hp{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.hr{background:var(--rl);color:var(--r)}.ha{background:var(--al);color:#92400E}.hg{background:var(--gl);color:var(--gd)}
+.ic-win{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gd);background:var(--gl);border-radius:6px;padding:4px 8px;margin-top:6px;font-weight:500}
+.ic-win svg{width:10px;height:10px;stroke:var(--gd);fill:none;stroke-width:2.5;flex-shrink:0}
+.ic-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px solid var(--c100)}
+.ic-stat{font-size:11px;display:flex;align-items:center;gap:3px}
+.ic-stat svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
+.stags{display:flex;gap:4px;margin-top:6px}
+.stag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.ts{background:var(--sll);color:var(--sl)}.tj{background:var(--jil);color:var(--ji)}.tm{background:var(--c100);color:var(--c600)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rmd);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s;white-space:nowrap}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.bg{background:var(--g);color:#fff}.bg:hover{background:var(--gd)}
+.bo{background:#fff;color:var(--c700);border:1.5px solid var(--c300)}.bo:hover{border-color:var(--c500);background:var(--c50)}
+.bs{background:var(--sl);color:#fff}.bj{background:var(--ji);color:#fff}
+.bm{background:#EA4335;color:#fff}.bb{background:var(--b);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;display:inline-block}
+.cr{background:var(--rl);color:var(--r)}.ca{background:var(--al);color:#92400E}.cg{background:var(--gl);color:var(--gd)}
+.cb{background:var(--bl);color:var(--b)}.cgr{background:var(--c100);color:var(--c700)}.cext{background:#FEF3C7;color:#B45309}
+.ow{font-size:11px;color:var(--c600);background:var(--c100);padding:2px 8px;border-radius:20px;display:inline-block}
+.now{color:var(--r);font-size:11px;font-weight:600}
+.hb{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--rlg);margin-bottom:12px;border:1.5px solid}
+.hb-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0}
+.hbr{background:var(--rl);border-color:var(--rm)}.hbr .hb-dot{background:var(--r)}.hbr h2{color:#B71C1C;font-size:14px;font-weight:700}.hbr p{font-size:12px;color:#C62828}
+.hba{background:var(--al);border-color:var(--am)}.hba .hb-dot{background:var(--a)}.hba h2{color:#78350F;font-size:14px;font-weight:700}.hba p{font-size:12px;color:#92400E}
+.hbg{background:var(--gl);border-color:var(--gm)}.hbg .hb-dot{background:var(--g)}.hbg h2{color:#14532D;font-size:14px;font-weight:700}.hbg p{font-size:12px;color:#166534}
+.rcard{background:#fff;border:1px solid var(--c200);border-radius:var(--rlg);overflow:hidden}
+.rsec{padding:13px 16px;border-bottom:1px solid var(--c100)}.rsec:last-child{border-bottom:none}
+.rtitle{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c400);margin-bottom:8px}
+.ritem{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--c100);align-items:flex-start}.ritem:last-child{border-bottom:none;padding-bottom:0}
+.rbody{flex:1;min-width:0}.rtit{font-size:13px;font-weight:600;color:var(--c800)}
+.rdet{font-size:12px;color:var(--c500);margin-top:2px;line-height:1.5}
+.rmeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.anum{width:20px;height:20px;border-radius:50%;background:var(--g);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.field{margin-bottom:12px}
+.fl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c500);display:block;margin-bottom:5px}
+input[type=text],textarea,select{width:100%;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--c900);background:var(--c50);border:1.5px solid var(--c200);border-radius:var(--rmd);transition:border-color .15s}
+input[type=text]{padding:8px 11px}textarea{padding:10px 11px;resize:vertical;line-height:1.6}
+select{padding:8px 11px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236C757D' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--g);background:#fff}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.togrow{display:flex;background:var(--c100);border-radius:var(--rmd);padding:3px;gap:3px}
+.tog{flex:1;padding:7px 8px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;border:none;border-radius:6px;background:transparent;color:var(--c600);transition:all .15s;text-align:center}
+.tog.on{background:#fff;color:var(--g);font-weight:700;box-shadow:var(--sh)}
+.sm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--c100)}.sm:last-child{border-bottom:none}
+.sav{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.sname{font-size:12px;font-weight:600;color:var(--c800)}.stime{font-size:11px;color:var(--c400);margin-left:6px}
+.stext{font-size:12px;color:var(--c700);line-height:1.5;margin-top:2px}
+.schan{font-size:10px;font-weight:600;background:var(--sll);color:var(--sl);padding:1px 6px;border-radius:4px;margin-top:4px;display:inline-block;font-family:'DM Mono',monospace}
+.salert{border-left:3px solid var(--r);padding-left:8px}.swin{border-left:3px solid var(--g);padding-left:8px}
+.jr{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--c100);align-items:flex-start}.jr:last-child{border-bottom:none}
+.jkey{font-size:11px;font-weight:700;color:var(--ji);font-family:'DM Mono',monospace;min-width:82px;flex-shrink:0;margin-top:2px}
+.jtit{font-size:13px;color:var(--c800);flex:1}
+.jst{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.jstodo{background:var(--c100);color:var(--c700)}.jsprog{background:var(--bl);color:var(--b)}.jsdone{background:var(--gl);color:var(--gd)}.jsblock{background:var(--rl);color:var(--r)}.jsrev{background:#F5F3FF;color:#7C3AED}
+.bcard{background:#fff;border:1px solid var(--c200);border-radius:var(--rlg);padding:14px 16px;margin-bottom:10px;border-left:4px solid;box-shadow:var(--sh)}
+.sc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.sc{background:#fff;border:1.5px solid var(--c200);border-radius:var(--rlg);padding:12px 14px;cursor:pointer;transition:all .18s}
+.sc:hover{border-color:var(--g);box-shadow:var(--shm)}.sc.sel{border-color:var(--g);background:var(--gl)}
+.sctag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;display:inline-block;margin-bottom:5px;text-transform:uppercase}
+.sc-name{font-size:12px;font-weight:600;color:var(--c800);margin-bottom:2px}.sc-desc{font-size:11px;color:var(--c500);line-height:1.4}
+.int-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.int-card{background:#fff;border:1px solid var(--c200);border-radius:var(--rlg);padding:16px;box-shadow:var(--sh)}
+.int-logo{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.int-name{font-size:13px;font-weight:700;color:var(--c800);margin-bottom:2px}
+.int-desc{font-size:12px;color:var(--c500);line-height:1.5;margin-bottom:10px}
+.int-st{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.idot{width:7px;height:7px;border-radius:50%}
+.itxt{font-size:12px;font-weight:600}
+.connected{color:var(--gd)}.placeholder{color:#92400E}.soon{color:var(--c500)}
+.tbar{margin-bottom:16px}
+.tbar-lbl{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex-wrap:wrap;gap:4px}
+.tbar-track{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--c100)}
+.tbar-plan{position:absolute;left:0;top:0;height:100%;background:var(--gm);opacity:.5;border-radius:6px}
+.tbar-act{position:absolute;left:0;top:0;height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px}
+.auto-prev{background:var(--sll);border:1.5px solid #C4A9C4;border-radius:var(--rlg);padding:14px;font-family:'DM Mono',monospace;font-size:12px;color:var(--c800);line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-top:10px}
+.spinner{width:16px;height:16px;border:2px solid var(--c200);border-top-color:var(--g);border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:none;align-items:center;gap:8px;padding:10px 0;color:var(--c500);font-size:13px}.loading.show{display:flex}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--rxl);padding:24px;width:100%;max-width:430px;box-shadow:var(--shl);animation:fi .2s ease}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:3px}.modal p{font-size:12px;color:var(--c500);margin-bottom:16px}
+.modal-acts{display:flex;gap:7px;justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--c900);color:#fff;padding:8px 18px;border-radius:var(--rmd);font-size:13px;font-weight:500;opacity:0;transition:all .25s;pointer-events:none;z-index:400;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.gloss-row{padding:11px 0;border-bottom:1px solid var(--c100)}.gloss-row:last-child{border-bottom:none}
+.gloss-term{font-size:13px;font-weight:700;color:var(--c800);margin-bottom:3px}
+.gloss-def{font-size:12px;color:var(--c500);line-height:1.6}
+.step-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--c100)}.step-row:last-child{border-bottom:none}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+@media(max-width:700px){.sidebar{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.init-grid,.int-grid{grid-template-columns:1fr}.r2,.r3,.sc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-l">
+    <div class="nlogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></div>
+    <div><div class="ntitle">Programme Intelligence Hub</div><div class="nsub">Rides Product · AI-powered</div></div>
+  </div>
+  <div class="nav-r">
+    <div class="npulse"></div><span style="font-size:11px;color:var(--c500)">Live</span>
+    <span class="nbadge">PM Challenge</span>
+    <button class="btn bb btn-sm" onclick="gotoPage('summarizer')"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Summarize</button>
+    <button class="btn bg btn-sm" onclick="openSubmit()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>Submit</button>
+  </div>
+</nav>
+<div class="shell">
+<aside class="sidebar">
+  <div class="sb-sec">Overview</div>
+  <button class="sb-i on" onclick="gotoPage('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</button>
+  <button class="sb-i" onclick="gotoPage('initiatives')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>All initiatives<span class="sbb w">4</span></button>
+  <button class="sb-i" onclick="gotoPage('wins')"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Wins &amp; positives<span class="sbb o">8</span></button>
+  <button class="sb-i" onclick="gotoPage('blockers')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Blocker centre<span class="sbb d">9</span></button>
+  <button class="sb-i" onclick="gotoPage('insights')"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Delivery insights</button>
+  <div class="sb-div"></div>
+  <div class="sb-sec">Sources</div>
+  <button class="sb-i" onclick="gotoPage('slack')"><svg viewBox="0 0 24 24"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"/><path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/><path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"/><path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"/></svg>Slack feed<span class="sbb d">3</span></button>
+  <button class="sb-i" onclick="gotoPage('jira')"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Jira board<span class="sbb d">7</span></button>
+  <button class="sb-i" onclick="gotoPage('integrations')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Integrations<span class="sbb o">3</span></button>
+  <div class="sb-div"></div>
+  <div class="sb-sec">Generate</div>
+  <button class="sb-i" onclick="gotoPage('summarizer')"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>AI summarizer</button>
+  <button class="sb-i" onclick="gotoPage('autoreport')"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2"/><path d="M1 1l22 22"/></svg>Auto-report to Slack</button>
+  <div class="sb-div"></div>
+  <div class="sb-sec">Help</div>
+  <button class="sb-i" onclick="gotoPage('howto')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>How to use</button>
+  <button class="sb-i" onclick="gotoPage('glossary')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Glossary</button>
+</aside>
+<main class="main">
+<!-- DASHBOARD -->
+<div class="pane on" id="p-dashboard">
+  <div class="pg-hdr"><div><div class="pg-title">Programme dashboard</div><div class="pg-sub">4 active programmes · Rides Product · Synced just now</div></div><div style="display:flex;gap:6px"><button class="btn bo btn-sm" onclick="gotoPage('autoreport')">Auto-report</button><button class="btn bg btn-sm" onclick="gotoPage('summarizer')">Summarize</button></div></div>
+  <div class="wins-banner"><div><h3>&#11088; 8 wins this week</h3><div class="wchips"><span class="wchip">SDK 3.2 delivered on time</span><span class="wchip">Payments 70% migrated</span><span class="wchip">QA 4/6 services cleared</span><span class="wchip">Comms ready in Arabic &amp; English</span><span class="wchip">Ops comms drafted</span></div></div><button class="btn bo btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)" onclick="gotoPage('wins')">View all</button></div>
+  <div class="metrics">
+    <div class="metric"><div class="mlbl">Active initiatives</div><div class="mval">4</div><div class="msub"><span class="mdot" style="background:var(--g)"></span>Rides Product</div></div>
+    <div class="metric"><div class="mlbl">Open blockers</div><div class="mval" style="color:var(--r)">9</div><div class="msub"><span class="mdot" style="background:var(--r)"></span>4 external</div></div>
+    <div class="metric"><div class="mlbl">Decisions pending</div><div class="mval" style="color:var(--a)">6</div><div class="msub"><span class="mdot" style="background:var(--a)"></span>2 immediate</div></div>
+    <div class="metric"><div class="mlbl">At risk</div><div class="mval" style="color:var(--a)">2</div><div class="msub"><span class="mdot" style="background:var(--g)"></span>2 on track</div></div>
+  </div>
+  <div class="init-grid">
+    <div class="ic ir" onclick="gotoPage('summarizer');loadSc(0)"><div class="ic-top"><div><div class="ic-name">Driver App v4 — MapsCo SDK</div><div class="ic-meta">Lead: Aya · Go-live: Jun 14</div></div><span class="hp hr">RED</span></div><div class="ic-win"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>SDK 3.2 delivered on time</div><div class="stags"><span class="stag ts">Slack</span><span class="stag tj">Jira</span></div><div class="ic-stats"><span class="ic-stat" style="color:var(--r)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>4 blockers</span><span class="ic-stat" style="color:var(--a)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>3 risks</span><span class="ic-stat" style="color:var(--gd)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>2 wins</span></div></div>
+    <div class="ic ia" onclick="gotoPage('summarizer');loadSc(1)"><div class="ic-top"><div><div class="ic-name">Surge Pricing — Post-mortem</div><div class="ic-meta">Lead: Leila · Close: Jun 7</div></div><span class="hp ha">AMBER</span></div><div class="ic-win"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Clean rollback, no data loss</div><div class="stags"><span class="stag ts">Slack</span><span class="stag tm">Manual</span></div><div class="ic-stats"><span class="ic-stat" style="color:var(--r)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>2 blockers</span><span class="ic-stat" style="color:var(--a)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>2 risks</span><span class="ic-stat" style="color:var(--gd)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>2 wins</span></div></div>
+    <div class="ic ir" onclick="gotoPage('summarizer');loadSc(2)"><div class="ic-top"><div><div class="ic-name">Captain Rewards — Go-live</div><div class="ic-meta">Lead: Nadia · Jun 3 slipped</div></div><span class="hp hr">RED</span></div><div class="ic-win"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Comms ready in Arabic &amp; English</div><div class="stags"><span class="stag tj">Jira</span><span class="stag tm">Manual</span></div><div class="ic-stats"><span class="ic-stat" style="color:var(--r)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>3 blockers</span><span class="ic-stat" style="color:var(--a)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>3 risks</span><span class="ic-stat" style="color:var(--gd)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>2 wins</span></div></div>
+    <div class="ic ia" onclick="gotoPage('summarizer');loadSc(3)"><div class="ic-top"><div><div class="ic-name">Payments Platform v2</div><div class="ic-meta">Lead: Karim · Cutoff: Jun 10</div></div><span class="hp ha">AMBER</span></div><div class="ic-win"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>70% migrated — 4 of 6 services done</div><div class="stags"><span class="stag ts">Slack</span><span class="stag tj">Jira</span></div><div class="ic-stats"><span class="ic-stat" style="color:var(--r)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>2 blockers</span><span class="ic-stat" style="color:var(--a)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>3 risks</span><span class="ic-stat" style="color:var(--gd)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>2 wins</span></div></div>
+  </div>
+  <div style="display:flex;gap:8px"><button class="btn bg" onclick="gotoPage('blockers')">View all blockers</button><button class="btn bo" onclick="gotoPage('insights')">Delivery insights</button></div>
+</div>
+
+<!-- INITIATIVES -->
+<div class="pane" id="p-initiatives">
+  <div class="pg-hdr"><div><div class="pg-title">All initiatives</div><div class="pg-sub">4 active · Rides Product</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:9px">
+    <div class="card"><div class="card-b" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="hp hr">RED</span><span style="font-size:13px;font-weight:600">Driver App v4 — MapsCo SDK Migration</span></div><div style="font-size:12px;color:var(--c500)">Lead: Aya · Jun 14 · 3P Integration · 4 blockers · 2 wins</div></div><div style="display:flex;gap:6px"><button class="btn bo btn-sm" onclick="gotoPage('summarizer');loadSc(0)">Summarize</button><button class="btn bg btn-sm" onclick="gotoPage('summarizer');loadSc(0)">Report</button></div></div></div>
+    <div class="card"><div class="card-b" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="hp ha">AMBER</span><span style="font-size:13px;font-weight:600">Surge Pricing Outage — Post-mortem</span></div><div style="font-size:12px;color:var(--c500)">Lead: Leila · Jun 7 · Incident · 2 blockers · Clean rollback win</div></div><div style="display:flex;gap:6px"><button class="btn bo btn-sm" onclick="gotoPage('summarizer');loadSc(1)">Summarize</button><button class="btn bg btn-sm" onclick="gotoPage('summarizer');loadSc(1)">Report</button></div></div></div>
+    <div class="card"><div class="card-b" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="hp hr">RED</span><span style="font-size:13px;font-weight:600">Captain Rewards Programme — Go-live</span></div><div style="font-size:12px;color:var(--c500)">Lead: Nadia · Jun 3 slipped · Launch · 3 blockers · Comms win</div></div><div style="display:flex;gap:6px"><button class="btn bo btn-sm" onclick="gotoPage('summarizer');loadSc(2)">Summarize</button><button class="btn bg btn-sm" onclick="gotoPage('summarizer');loadSc(2)">Report</button></div></div></div>
+    <div class="card"><div class="card-b" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="hp ha">AMBER</span><span style="font-size:13px;font-weight:600">Payments Platform Migration to v2</span></div><div style="font-size:12px;color:var(--c500)">Lead: Karim · Jun 10 cutoff · Infrastructure · 2 blockers · 70% done</div></div><div style="display:flex;gap:6px"><button class="btn bo btn-sm" onclick="gotoPage('summarizer');loadSc(3)">Summarize</button><button class="btn bg btn-sm" onclick="gotoPage('summarizer');loadSc(3)">Report</button></div></div></div>
+  </div>
+</div>
+
+<!-- WINS -->
+<div class="pane" id="p-wins">
+  <div class="pg-hdr"><div><div class="pg-title">Wins &amp; positives</div><div class="pg-sub">8 things going well this week</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="card"><div class="card-hdr"><div class="card-t">&#11088; Driver App v4</div><span class="hp hr">RED overall</span></div><div class="card-b">
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">MapsCo SDK 3.2 delivered on schedule</div><div class="rdet">Despite the SOW mismatch on OAuth, Hassan's team shipped the SDK on the agreed date — strong partner commitment worth acknowledging publicly.</div></div></div>
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">Ops comms fully drafted and ready</div><div class="rdet">Sami has all driver rollout communications prepared — zero rework expected once the feature list is confirmed.</div></div></div>
+    </div></div>
+    <div class="card"><div class="card-hdr"><div class="card-t">&#11088; Surge Pricing Post-mortem</div><span class="hp ha">AMBER overall</span></div><div class="card-b">
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">Clean rollback — no data loss</div><div class="rdet">Dev executed the config rollback in under 2 minutes once diagnosed. No code deploy, no data corruption. A well-executed recovery.</div></div></div>
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">Post-mortem completed same day</div><div class="rdet">Full team blameless review conducted within 24 hours. Strong cross-functional response culture.</div></div></div>
+    </div></div>
+    <div class="card"><div class="card-hdr"><div class="card-t">&#11088; Captain Rewards</div><span class="hp hr">RED overall</span></div><div class="card-b">
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">Push notification copy ready in Arabic &amp; English</div><div class="rdet">Hana's team delivered bilingual comms ahead of legal sign-off — eliminates a common launch delay.</div></div></div>
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">Data edge case caught before launch</div><div class="rdet">Yusuf identified the split-shift loyalty bug in testing — would have affected ~400 drivers in production.</div></div></div>
+    </div></div>
+    <div class="card"><div class="card-hdr"><div class="card-t">&#11088; Payments Platform v2</div><span class="hp ha">AMBER overall</span></div><div class="card-b">
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">70% migration complete</div><div class="rdet">4 of 6 services now in dual-write mode. Significant progress given the legacy stored procedure complexity.</div></div></div>
+      <div class="ritem"><div class="rbody"><div class="rtit" style="color:var(--gd)">QA cleared 4 services with no critical bugs</div><div class="rdet">Only medium-severity issues found — both in review. High quality bar maintained under pressure.</div></div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- BLOCKERS -->
+<div class="pane" id="p-blockers">
+  <div class="pg-hdr"><div><div class="pg-title">Blocker command centre</div><div class="pg-sub">All blockers across every initiative — filtered and prioritised</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <select id="bf-init" onchange="renderBlockers()" style="width:auto;padding:6px 28px 6px 10px;font-size:12px"><option value="all">All initiatives</option><option value="0">Driver App v4</option><option value="1">Surge post-mortem</option><option value="2">Captain Rewards</option><option value="3">Payments v2</option></select>
+      <select id="bf-sev" onchange="renderBlockers()" style="width:auto;padding:6px 28px 6px 10px;font-size:12px"><option value="all">All severity</option><option value="HIGH">HIGH only</option><option value="MEDIUM">MEDIUM only</option><option value="ext">External only</option><option value="noown">No owner</option></select>
+      <select id="bf-when" onchange="renderBlockers()" style="width:auto;padding:6px 28px 6px 10px;font-size:12px"><option value="all">All time</option><option value="week">This week</option><option value="today">Due today</option></select>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+    <div class="metric"><div class="mlbl">Total blockers</div><div class="mval" style="color:var(--r)" id="bm-total">9</div><div class="msub">across 4 initiatives</div></div>
+    <div class="metric"><div class="mlbl">External blockers</div><div class="mval" style="color:var(--a)" id="bm-ext">4</div><div class="msub"><span class="mdot" style="background:var(--a)"></span>Partner-owned</div></div>
+    <div class="metric"><div class="mlbl">No owner</div><div class="mval" style="color:var(--r)" id="bm-noown">3</div><div class="msub"><span class="mdot" style="background:var(--r)"></span>Assign today</div></div>
+  </div>
+  <div id="bl-list"></div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="pane" id="p-insights">
+  <div class="pg-hdr"><div><div class="pg-title">Delivery insights</div><div class="pg-sub">Timeline slippage, deliverables tracker, and AI risk analysis</div></div>
+    <select id="ins-filter" onchange="renderDeliverables()" style="width:auto;padding:6px 28px 6px 10px;font-size:12px"><option value="all">All deliverables</option><option value="blocked">Blocked</option><option value="slipped">Slipped</option><option value="ontrack">On track</option></select>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="mlbl">Avg slippage</div><div class="mval" style="color:var(--r)">+11d</div><div class="msub">at-risk programmes</div></div>
+    <div class="metric"><div class="mlbl">On-time</div><div class="mval" style="color:var(--g)">6</div><div class="msub">of 14 deliverables</div></div>
+    <div class="metric"><div class="mlbl">Slipped</div><div class="mval" style="color:var(--a)">5</div><div class="msub"><span class="mdot" style="background:var(--a)"></span>2 critical path</div></div>
+    <div class="metric"><div class="mlbl">Blocked</div><div class="mval" style="color:var(--r)">3</div><div class="msub"><span class="mdot" style="background:var(--r)"></span>No ETA</div></div>
+  </div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Programme timeline vs plan</div><div style="display:flex;gap:10px;font-size:11px;color:var(--c500)"><span style="display:flex;align-items:center;gap:3px"><span style="width:10px;height:10px;background:#86EFAD;border-radius:2px;display:inline-block"></span>Planned</span><span style="display:flex;align-items:center;gap:3px"><span style="width:10px;height:10px;background:var(--rm);border-radius:2px;display:inline-block"></span>Actual</span></div></div><div class="card-b" id="timeline-bars"></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Deliverables tracker</div></div><div class="card-b" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--c50);border-bottom:1px solid var(--c200)"><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">Deliverable</th><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">Initiative</th><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">Owner</th><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">Planned</th><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">ETA</th><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">Slip</th><th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--c500);text-transform:uppercase">Status</th></tr></thead><tbody id="del-tbody"></tbody></table></div></div>
+  <div class="card"><div class="card-hdr"><div class="card-t">AI delivery insights</div><span style="font-size:11px;background:var(--bl);color:var(--b);padding:3px 10px;border-radius:20px;font-weight:600">Auto-generated</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;gap:10px;padding:12px;background:var(--rl);border-radius:var(--rmd);border-left:3px solid var(--r)"><span style="font-size:18px;flex-shrink:0">&#128680;</span><div><div style="font-size:12px;font-weight:700;color:#B71C1C;margin-bottom:3px">Compounding slip risk on Driver App v4</div><div style="font-size:12px;color:var(--c600);line-height:1.6">MapsCo webhook delay (+7d est) stacks with P1 bug fix time (+3d) and UAT minimum (5d). If Hassan misses Friday, go-live shifts from Jun 14 to Jun 28 — a 2-week slip from one external dependency.</div></div></div>
+    <div style="display:flex;gap:10px;padding:12px;background:var(--al);border-radius:var(--rmd);border-left:3px solid var(--a)"><span style="font-size:18px;flex-shrink:0">&#9888;&#65039;</span><div><div style="font-size:12px;font-weight:700;color:#78350F;margin-bottom:3px">Payments v2 rollback window closes in 13 days</div><div style="font-size:12px;color:var(--c600);line-height:1.6">Driver payout service is 2 weeks from completion. Rollback cutoff is Jun 10. These dates collide — if payout slips even 1 day, the team loses safe rollback ability. Needs a go/no-go decision this week.</div></div></div>
+    <div style="display:flex;gap:10px;padding:12px;background:var(--al);border-radius:var(--rmd);border-left:3px solid var(--a)"><span style="font-size:18px;flex-shrink:0">&#9888;&#65039;</span><div><div style="font-size:12px;font-weight:700;color:#78350F;margin-bottom:3px">Captain Rewards has no revised go-live date</div><div style="font-size:12px;color:var(--c600);line-height:1.6">Jun 3 has slipped but no new date set. Legal (5d min) and CFO sign-off (unknown) both open. Programme is drifting. Leadership not informed. Every day without a new date increases stakeholder misalignment.</div></div></div>
+    <div style="display:flex;gap:10px;padding:12px;background:var(--gl);border-radius:var(--rmd);border-left:3px solid var(--g)"><span style="font-size:18px;flex-shrink:0">&#9989;</span><div><div style="font-size:12px;font-weight:700;color:var(--gd);margin-bottom:3px">Payments migration tracking well</div><div style="font-size:12px;color:var(--c600);line-height:1.6">At 70% with 4/6 services QA-cleared, there is a 10-day buffer before the Jun 28 finance deadline — if payout delivers on Jad's estimate.</div></div></div>
+    <div style="display:flex;gap:10px;padding:12px;background:var(--bl);border-radius:var(--rmd);border-left:3px solid var(--b)"><span style="font-size:18px;flex-shrink:0">&#128161;</span><div><div style="font-size:12px;font-weight:700;color:var(--b);margin-bottom:3px">Recommendation: decouple payment receipt from v4 go-live</div><div style="font-size:12px;color:var(--c600);line-height:1.6">With Tariq on sick leave and the payment microservice behind, keeping receipt integration in scope adds risk. A deliberate de-scope now is better than a last-minute drop at launch.</div></div></div>
+  </div></div>
+</div>
+
+<!-- SLACK -->
+<div class="pane" id="p-slack">
+  <div class="pg-hdr"><div><div class="pg-title">Slack feed</div><div class="pg-sub">Programme signals · Placeholder — connect workspace to go live</div></div><button class="btn bs btn-sm" onclick="toast('Slack OAuth opens here in production')">Connect Slack</button></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Blockers &amp; escalations</div><span style="font-size:11px;background:var(--al);color:#92400E;padding:2px 8px;border-radius:20px;font-weight:600">3 flagged</span></div><div class="card-b">
+    <div class="sm salert"><div class="sav" style="background:#E01E5A">RK</div><div><span class="sname">Ravi Kumar</span><span class="stime">Today 09:14</span><div class="stext">Auth token spec from MapsCo still doesn't match SOW. Extra OAuth step has no documentation. Will block iOS integration — Aya needs to escalate formally today.</div><span class="schan">#rides-eng</span></div></div>
+    <div class="sm salert"><div class="sav" style="background:#36C5F0">DQ</div><div><span class="sname">Dana QA</span><span class="stime">Today 10:02</span><div class="stext">Flagging again — still no rollback plan for Driver App v4. I've raised this twice. Someone needs to own this before we can sign off UAT entry.</div><span class="schan">#qa-drivers</span></div></div>
+    <div class="sm salert"><div class="sav" style="background:#2EB67D">NP</div><div><span class="sname">Nadia PM</span><span class="stime">Yesterday 16:45</span><div class="stext">June 3 is not happening for Captain Rewards. Legal needs 5 more days, CFO hasn't seen the cost model. Will update roadmap — need to inform leadership today.</div><span class="schan">#pm-updates</span></div></div>
+  </div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Wins &amp; positive signals</div><span style="font-size:11px;background:var(--gl);color:var(--gd);padding:2px 8px;border-radius:20px;font-weight:600">5 this week</span></div><div class="card-b">
+    <div class="sm swin"><div class="sav" style="background:#ECB22E">SO</div><div><span class="sname">Sami Ops</span><span class="stime">Today 08:30</span><div class="stext">All driver rollout comms for v4 ready — English and Arabic signed off. Waiting on feature list, zero rework needed from our side.</div><span class="schan">#rides-ops</span></div></div>
+    <div class="sm swin"><div class="sav" style="background:#0D9488">KL</div><div><span class="sname">Karim Lead</span><span class="stime">Yesterday 14:20</span><div class="stext">Payments migration hit 70% — 4 of 6 services live in dual-write. Team has been heads-down and it's showing. QA passed 4 services with only medium bugs.</div><span class="schan">#payments-migration</span></div></div>
+    <div class="sm swin"><div class="sav" style="background:#7C3AED">YD</div><div><span class="sname">Yusuf Data</span><span class="stime">Yesterday 11:05</span><div class="stext">Caught a split-shift edge case in the loyalty calculation — would have hit ~400 drivers at launch. Fix is scoped. Better to find it now than in prod.</div><span class="schan">#captain-rewards</span></div></div>
+  </div></div>
+  <div style="display:flex;gap:6px"><button class="btn bg" onclick="gotoPage('autoreport')">Auto-report signals</button><button class="btn bo" onclick="gotoPage('summarizer')">Summarize</button></div>
+</div>
+
+<!-- JIRA -->
+<div class="pane" id="p-jira">
+  <div class="pg-hdr"><div><div class="pg-title">Jira board</div><div class="pg-sub">Cross-programme issues · Placeholder — connect instance to go live</div></div><button class="btn bj btn-sm" onclick="toast('Jira OAuth opens here in production')">Connect Jira</button></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Blocked &amp; at-risk</div><span style="font-size:11px;background:var(--rl);color:var(--r);padding:2px 8px;border-radius:20px;font-weight:600">4 blocked</span></div><div class="card-b">
+    <div class="jr"><div class="jkey">RIDES-441</div><div class="jtit">MapsCo SDK 3.2 — auth token OAuth spec mismatch · Ravi</div><span class="jst jsblock">Blocked</span></div>
+    <div class="jr"><div class="jkey">RIDES-438</div><div class="jtit">P1: Offline map tile caching crash on low-memory devices · Ravi</div><span class="jst jsblock">Blocked</span></div>
+    <div class="jr"><div class="jkey">RIDES-435</div><div class="jtit">ETA webhook format — awaiting MapsCo · Hassan</div><span class="jst jsblock">Blocked</span></div>
+    <div class="jr"><div class="jkey">REWARDS-89</div><div class="jtit">Legal T&amp;C review — UAE, KSA, Egypt · Zara</div><span class="jst jsprog">In progress</span></div>
+    <div class="jr"><div class="jkey">REWARDS-91</div><div class="jtit">CFO sign-off on tier 3 cashback rate · Mo</div><span class="jst jstodo">To do</span></div>
+    <div class="jr"><div class="jkey">PAY-213</div><div class="jtit">PCI SAQ-D compliance gap — tokenisation flow · Leen</div><span class="jst jsblock">Blocked</span></div>
+    <div class="jr"><div class="jkey">PAY-218</div><div class="jtit">Driver payout legacy stored proc migration · Jad</div><span class="jst jsprog">In progress</span></div>
+  </div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Completed this sprint</div><span style="font-size:11px;background:var(--gl);color:var(--gd);padding:2px 8px;border-radius:20px;font-weight:600">4 done</span></div><div class="card-b">
+    <div class="jr"><div class="jkey">PAY-201</div><div class="jtit">Invoice service migration — dual-write active</div><span class="jst jsdone">Done</span></div>
+    <div class="jr"><div class="jkey">PAY-204</div><div class="jtit">Payment history service — QA passed</div><span class="jst jsdone">Done</span></div>
+    <div class="jr"><div class="jkey">RIDES-429</div><div class="jtit">MapsCo SDK 3.2 package integration (partial)</div><span class="jst jsrev">In review</span></div>
+    <div class="jr"><div class="jkey">REWARDS-80</div><div class="jtit">Push notification copy — Arabic &amp; English complete</div><span class="jst jsdone">Done</span></div>
+  </div></div>
+</div>
+
+<!-- INTEGRATIONS -->
+<div class="pane" id="p-integrations">
+  <div class="pg-hdr"><div><div class="pg-title">Integrations</div><div class="pg-sub">Connect tools — live data replaces placeholders</div></div></div>
+  <div class="int-grid">
+    <div class="int-card"><div class="int-logo" style="background:var(--sll)">&#128172;</div><div class="int-name">Slack</div><div class="int-desc">Monitor programme channels. AI surfaces blockers, wins, and escalations automatically.</div><div class="int-st"><div class="idot" style="background:var(--a)"></div><span class="itxt placeholder">Placeholder — sample data</span></div><button class="btn bs btn-sm" onclick="toast('Opens Slack OAuth in production')">Connect Slack</button></div>
+    <div class="int-card"><div class="int-logo" style="background:var(--jil)">&#128203;</div><div class="int-name">Jira</div><div class="int-desc">Pull blocked tickets, sprint velocity, and overdue items across programme boards.</div><div class="int-st"><div class="idot" style="background:var(--a)"></div><span class="itxt placeholder">Placeholder — sample data</span></div><button class="btn bj btn-sm" onclick="toast('Opens Jira OAuth in production')">Connect Jira</button></div>
+    <div class="int-card"><div class="int-logo" style="background:#FEF2F2">&#128231;</div><div class="int-name">Gmail</div><div class="int-desc">Send status reports directly to stakeholders with pre-filled subject line and report body.</div><div class="int-st"><div class="idot" style="background:var(--g)"></div><span class="itxt connected">Connected via OAuth</span></div><button class="btn bm btn-sm" onclick="toast('Gmail connected — use from summarizer')">Gmail connected</button></div>
+    <div class="int-card" style="opacity:.6"><div class="int-logo" style="background:var(--c100)">&#128202;</div><div class="int-name">Confluence</div><div class="int-desc">Auto-publish reports to your team Confluence space after every generation.</div><div class="int-st"><div class="idot" style="background:var(--c400)"></div><span class="itxt soon">Coming soon</span></div><button class="btn bo btn-sm" style="cursor:default;opacity:.5">Coming soon</button></div>
+    <div class="int-card" style="opacity:.6"><div class="int-logo" style="background:var(--c100)">&#128197;</div><div class="int-name">Google Calendar</div><div class="int-desc">Sync go-live dates and milestone reviews across the programme calendar.</div><div class="int-st"><div class="idot" style="background:var(--c400)"></div><span class="itxt soon">Coming soon</span></div><button class="btn bo btn-sm" style="cursor:default;opacity:.5">Coming soon</button></div>
+    <div class="int-card" style="opacity:.6"><div class="int-logo" style="background:var(--c100)">&#128225;</div><div class="int-name">PagerDuty</div><div class="int-desc">Surface active incidents and SLA breaches into the programme risk view in real time.</div><div class="int-st"><div class="idot" style="background:var(--c400)"></div><span class="itxt soon">Coming soon</span></div><button class="btn bo btn-sm" style="cursor:default;opacity:.5">Coming soon</button></div>
+  </div>
+</div>
+
+<!-- SUMMARIZER -->
+<div class="pane" id="p-summarizer">
+  <div class="pg-hdr"><div><div class="pg-title">AI summarizer</div><div class="pg-sub">Select a scenario · configure · generate</div></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-b">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c400);margin-bottom:8px">Select initiative</div>
+    <div class="sc-grid">
+      <div class="sc" id="sc0" onclick="loadSc(0)"><span class="sctag" style="background:var(--rl);color:var(--r)">3P Integration</span><div class="sc-name">Driver App v4 — MapsCo SDK</div><div class="sc-desc">SDK mismatch, P1 bugs, no rollback plan</div></div>
+      <div class="sc" id="sc1" onclick="loadSc(1)"><span class="sctag" style="background:var(--al);color:#92400E">Incident</span><div class="sc-name">Surge pricing outage</div><div class="sc-desc">47-min SLA breach, open post-mortem items</div></div>
+      <div class="sc" id="sc2" onclick="loadSc(2)"><span class="sctag" style="background:var(--gl);color:var(--gd)">Launch</span><div class="sc-name">Captain Rewards — go-live</div><div class="sc-desc">Legal pending, CFO unsigned, slipped</div></div>
+      <div class="sc" id="sc3" onclick="loadSc(3)"><span class="sctag" style="background:var(--bl);color:var(--b)">Infrastructure</span><div class="sc-name">Payments Platform v2</div><div class="sc-desc">PCI gap, rollback window Jun 10</div></div>
+    </div>
+    <div class="field"><label class="fl">Programme name</label><input type="text" id="prog-name" placeholder="e.g. Driver App v4 — MapsCo SDK Migration"/></div>
+    <div class="field"><label class="fl">Notes (auto-filled from scenario, or paste your own)</label><textarea id="notes" style="min-height:130px" placeholder="Paste Slack threads, standups, Jira comments, meeting notes..."></textarea></div>
+    <div class="r3" style="margin-bottom:12px">
+      <div class="field" style="margin-bottom:0"><label class="fl">Audience</label><select id="aud"><option>Executive / C-suite</option><option selected>Programme / product team</option><option>Engineering leads</option><option>Third-party partner</option></select></div>
+      <div class="field" style="margin-bottom:0"><label class="fl">Programme type</label><select id="ptype"><option>Third-party API integration</option><option selected>Feature / product launch</option><option>Infrastructure / platform</option><option>Incident / post-mortem</option></select></div>
+      <div class="field" style="margin-bottom:0"><label class="fl">Summary length</label><div class="togrow"><button class="tog on" id="tog-short" onclick="setLen('short')">&#9889; Short TL;DR</button><button class="tog" id="tog-long" onclick="setLen('long')">&#128203; Full report</button></div></div>
+    </div>
+  </div></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn bg" onclick="generate()">&#10024; Generate report</button>
+    <button class="btn bo" onclick="copyPrompt()">Copy prompt</button>
+    <button class="btn bs" onclick="slackCopy()">Post to Slack</button>
+    <button class="btn bm" onclick="openGmail()">Send via Gmail</button>
+    <button class="btn bb" onclick="openSubmit()">Submit for review</button>
+  </div>
+  <div class="loading" id="s-loading"><div class="spinner"></div><span>Generating report...</span></div>
+  <div id="s-output" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+      <div style="font-size:14px;font-weight:600;color:var(--c800)" id="s-title">Status report</div>
+      <div style="display:flex;gap:5px"><button class="btn bo btn-sm" onclick="copyReport()">Copy</button><button class="btn bs btn-sm" onclick="slackCopy()">Post to Slack</button></div>
+    </div>
+    <div id="s-body"></div>
+    <div style="margin-top:10px;display:inline-flex;align-items:center;gap:5px;background:var(--gl);color:var(--gd);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px">&#10003; Report ready — submit or share</div>
+  </div>
+</div>
+
+<!-- AUTO REPORT -->
+<div class="pane" id="p-autoreport">
+  <div class="pg-hdr"><div><div class="pg-title">Auto-report to Slack</div><div class="pg-sub">Schedule automatic status digests to your channels</div></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Schedule settings</div></div><div class="card-b">
+    <div class="r3" style="margin-bottom:14px">
+      <div class="field" style="margin-bottom:0"><label class="fl">Slack channel</label><select id="ar-chan"><option>#pm-updates</option><option>#rides-eng</option><option>#leadership-digest</option></select></div>
+      <div class="field" style="margin-bottom:0"><label class="fl">Frequency</label><select id="ar-freq"><option>Daily — 9:00 AM</option><option>Every Monday 8:00 AM</option><option>On health status change</option></select></div>
+      <div class="field" style="margin-bottom:0"><label class="fl">Trigger</label><select id="ar-trig"><option>Scheduled time</option><option>New blocker flagged</option><option>Health status changes</option></select></div>
+    </div>
+    <div class="field"><label class="fl">Initiatives to include</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="ar0" checked/> Driver App v4</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="ar1" checked/> Surge post-mortem</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="ar2" checked/> Captain Rewards</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="ar3" checked/> Payments v2</label>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0"><label class="fl">Include in report</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="inc-h" checked/> Health status</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="inc-b" checked/> Blockers</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="inc-w" checked/> Wins</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer"><input type="checkbox" id="inc-a" checked/> Actions</label>
+      </div>
+    </div>
+  </div></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+    <button class="btn bg" onclick="previewAR()">Preview report</button>
+    <button class="btn bs" onclick="sendAR()">Post to Slack now</button>
+    <button class="btn bb" onclick="toast('Schedule saved — auto-reports will post at the configured time')">Save schedule</button>
+  </div>
+  <div class="loading" id="ar-loading"><div class="spinner"></div><span>Generating auto-report...</span></div>
+  <div id="ar-preview" style="display:none">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c500);margin-bottom:7px">Slack message preview</div>
+    <div class="auto-prev" id="ar-prev-body"></div>
+    <div style="margin-top:8px;display:flex;gap:6px">
+      <button class="btn bs btn-sm" onclick="sendAR()">Post to Slack</button>
+      <button class="btn bo btn-sm" onclick="copyAR()">Copy text</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOW TO USE -->
+<div class="pane" id="p-howto">
+  <div class="pg-hdr"><div><div class="pg-title">How to use this tool</div><div class="pg-sub">A complete guide to the Programme Intelligence Hub</div></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">What this tool does</div></div><div class="card-b">
+    <p style="font-size:13px;color:var(--c700);line-height:1.8;margin-bottom:12px">The Programme Intelligence Hub turns raw, messy project notes from any source into structured status reports in seconds. It surfaces blockers, risks, decisions, and wins, then helps you share them via Slack or Gmail.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div style="background:var(--gl);border-radius:var(--rlg);padding:13px;text-align:center"><div style="font-size:20px;margin-bottom:5px">&#9889;</div><div style="font-size:12px;font-weight:700;color:var(--gd);margin-bottom:2px">Save time</div><div style="font-size:11px;color:var(--c600)">1 hour of note-writing into a 30-second summary</div></div>
+      <div style="background:var(--bl);border-radius:var(--rlg);padding:13px;text-align:center"><div style="font-size:20px;margin-bottom:5px">&#127919;</div><div style="font-size:12px;font-weight:700;color:var(--b);margin-bottom:2px">Stay aligned</div><div style="font-size:11px;color:var(--c600)">Same clear picture for execs, engineers, partners</div></div>
+      <div style="background:var(--al);border-radius:var(--rlg);padding:13px;text-align:center"><div style="font-size:20px;margin-bottom:5px">&#128680;</div><div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:2px">Flag early</div><div style="font-size:11px;color:var(--c600)">Blockers and missing owners caught before crises</div></div>
+    </div>
+  </div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Step-by-step</div></div><div class="card-b">
+    <div class="step-row"><div class="step-num">1</div><div><div style="font-size:13px;font-weight:600;color:var(--c800);margin-bottom:2px">Go to AI Summarizer</div><div style="font-size:12px;color:var(--c500);line-height:1.6">Click AI summarizer in the sidebar. Select one of the 4 pre-loaded scenarios or paste in your own raw notes.</div></div></div>
+    <div class="step-row"><div class="step-num">2</div><div><div style="font-size:13px;font-weight:600;color:var(--c800);margin-bottom:2px">Configure your output</div><div style="font-size:12px;color:var(--c500);line-height:1.6">Choose your audience (exec, PM team, engineering, partner), programme type, and short TL;DR or full report.</div></div></div>
+    <div class="step-row"><div class="step-num">3</div><div><div style="font-size:13px;font-weight:600;color:var(--c800);margin-bottom:2px">Generate the report</div><div style="font-size:12px;color:var(--c500);line-height:1.6">Click Generate report. The AI reads your notes and produces health status, blockers, risks, wins, decisions, and next steps with named owners.</div></div></div>
+    <div class="step-row"><div class="step-num">4</div><div><div style="font-size:13px;font-weight:600;color:var(--c800);margin-bottom:2px">Share the output</div><div style="font-size:12px;color:var(--c500);line-height:1.6">Post to Slack, Send via Gmail, or Submit for review — all three pre-fill the content for you.</div></div></div>
+    <div class="step-row" style="border-bottom:none"><div class="step-num" style="background:var(--b)">+</div><div><div style="font-size:13px;font-weight:600;color:var(--c800);margin-bottom:2px">Set up auto-reports</div><div style="font-size:12px;color:var(--c500);line-height:1.6">Go to Auto-report to Slack to schedule automatic digests — configure channel, frequency, and what sections to include. Preview before posting.</div></div></div>
+  </div></div>
+  <div class="card"><div class="card-hdr"><div class="card-t">Tips for best results</div></div><div class="card-b" style="display:flex;flex-direction:column;gap:7px">
+    <div style="display:flex;gap:10px;padding:10px;background:var(--gl);border-radius:var(--rmd)"><span style="font-size:16px;flex-shrink:0">&#128161;</span><div style="font-size:12px;color:var(--c700);line-height:1.6"><strong>More notes = better output.</strong> Don't clean them up — paste raw Slack threads, meeting transcripts, and emails as-is.</div></div>
+    <div style="display:flex;gap:10px;padding:10px;background:var(--bl);border-radius:var(--rmd)"><span style="font-size:16px;flex-shrink:0">&#11088;</span><div style="font-size:12px;color:var(--c700);line-height:1.6"><strong>Include wins in your notes.</strong> Add a "Wins:" section and the AI will surface them in every report.</div></div>
+    <div style="display:flex;gap:10px;padding:10px;background:var(--al);border-radius:var(--rmd)"><span style="font-size:16px;flex-shrink:0">&#128101;</span><div style="font-size:12px;color:var(--c700);line-height:1.6"><strong>Name your owners.</strong> If your notes say "someone needs to fix this," the AI will flag it as a programme management gap.</div></div>
+    <div style="display:flex;gap:10px;padding:10px;background:var(--c100);border-radius:var(--rmd)"><span style="font-size:16px;flex-shrink:0">&#128197;</span><div style="font-size:12px;color:var(--c700);line-height:1.6"><strong>Include dates.</strong> Phrases like "by Friday" or "June 14" give the AI context to set urgency levels correctly.</div></div>
+  </div></div>
+</div>
+
+<!-- GLOSSARY -->
+<div class="pane" id="p-glossary">
+  <div class="pg-hdr"><div><div class="pg-title">Glossary</div><div class="pg-sub">Every term used in this tool — explained plainly</div></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Health status</div></div><div class="card-b">
+    <div class="gloss-row"><div class="gloss-term"><span class="hp hr" style="margin-right:8px">RED</span>Programme blocked or will miss its date</div><div class="gloss-def">At least one active blocker with no clear resolution path. Requires urgent PM intervention today — the go-live date is not achievable without escalation.</div></div>
+    <div class="gloss-row"><div class="gloss-term"><span class="hp ha" style="margin-right:8px">AMBER</span>At risk — needs attention this week</div><div class="gloss-def">The go-live date is still achievable if action is taken now. Open risks or slow-moving blockers could escalate. Monitor closely.</div></div>
+    <div class="gloss-row"><div class="gloss-term"><span class="hp hg" style="margin-right:8px">GREEN</span>On track — minor risks only</div><div class="gloss-def">Progressing to plan. Any open risks are being managed and are unlikely to affect delivery. No immediate escalation needed.</div></div>
+    <div class="gloss-row"><div class="gloss-term"><span class="chip cext" style="margin-right:8px">EXTERNAL</span>Third-party dependency</div><div class="gloss-def">A blocker owned by a vendor, partner, or regulatory body. Longest resolution times — needs formal escalation channels, not Slack chases.</div></div>
+    <div class="gloss-row" style="border-bottom:none"><div class="gloss-term"><span class="chip cb" style="margin-right:8px">INTERNAL</span>Within your organisation</div><div class="gloss-def">A blocker owned by a team inside your company. Typically faster to resolve but still needs a named owner and due date.</div></div>
+  </div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Blockers &amp; risks</div></div><div class="card-b">
+    <div class="gloss-row"><div class="gloss-term">Blocker</div><div class="gloss-def">Something actively stopping progress right now. Unlike a risk (which might happen), a blocker is already happening. Needs an owner, an unblocking action, and a due date.</div></div>
+    <div class="gloss-row"><div class="gloss-term">Risk <span class="chip cr" style="margin-left:4px">HIGH</span> <span class="chip ca">MEDIUM</span> <span class="chip cg">LOW</span></div><div class="gloss-def">Something that could go wrong. HIGH = likely and high impact, act now. MEDIUM = possible, monitor. LOW = unlikely. A risk with no owner is automatically a programme management gap.</div></div>
+    <div class="gloss-row"><div class="gloss-term">Programme management gap</div><div class="gloss-def">Any item raised without a named owner, due date, or resolution — especially if raised multiple times. The most common cause of avoidable delivery failures.</div></div>
+    <div class="gloss-row" style="border-bottom:none"><div class="gloss-term">Rollback plan</div><div class="gloss-def">A documented procedure to undo a release if something goes wrong post go-live. Missing one is always flagged as HIGH risk — no agreed recovery path in a launch emergency is unacceptable.</div></div>
+  </div></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-hdr"><div class="card-t">Decisions &amp; urgency</div></div><div class="card-b">
+    <div class="gloss-row"><div class="gloss-term"><span class="chip cr" style="margin-right:6px">Immediate</span>Must be decided today</div><div class="gloss-def">Every hour of delay costs delivery progress or compounds a blocker. Example: choosing ETA v1 vs v2 before Priya can confirm the feature list.</div></div>
+    <div class="gloss-row"><div class="gloss-term"><span class="chip ca" style="margin-right:6px">This week</span>Should be decided in the current sprint</div><div class="gloss-def">Will become IMMEDIATE if not addressed. Example: whether to de-scope payment receipt integration given reduced team capacity.</div></div>
+    <div class="gloss-row" style="border-bottom:none"><div class="gloss-term"><span class="chip cb" style="margin-right:6px">Next sprint</span>Can wait until next planning cycle</div><div class="gloss-def">Low urgency now but should be tracked. Will escalate if the underlying situation changes.</div></div>
+  </div></div>
+  <div class="card"><div class="card-hdr"><div class="card-t">Tool terms</div></div><div class="card-b">
+    <div class="gloss-row"><div class="gloss-term">Placeholder</div><div class="gloss-def">Slack and Jira currently show realistic sample data. In production, these are replaced by live API calls to your actual workspace using OAuth authentication.</div></div>
+    <div class="gloss-row"><div class="gloss-term">Auto-report / digest</div><div class="gloss-def">An automatically generated and posted Slack status message. Replaces the PM manually writing a weekly update — generated from the latest notes and posted on a schedule.</div></div>
+    <div class="gloss-row"><div class="gloss-term">Dual-write mode</div><div class="gloss-def">A migration technique where a system writes to both old and new versions simultaneously. Used in Payments v2 to allow gradual cutover without data loss — but it adds overhead, hence the rollback cutoff date.</div></div>
+    <div class="gloss-row" style="border-bottom:none"><div class="gloss-term">SOW (Statement of Work)</div><div class="gloss-def">A formal document defining scope, deliverables, and specs agreed with a third-party partner. When MapsCo delivered an SDK with an extra OAuth step not in the SOW, it created a contractual and technical blocker.</div></div>
+  </div></div>
+</div>
+
+</main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>Submit for review</h3><p>Send your PM challenge submission via Gmail.</p>
+    <div class="field"><label class="fl">Reviewer name</label><input type="text" id="r-name" placeholder="e.g. Sarah Al-Mansouri"/></div>
+    <div class="field"><label class="fl">Reviewer email</label><input type="text" id="r-email" placeholder="e.g. sarah@company.com"/></div>
+    <div class="field"><label class="fl">Your name</label><input type="text" id="s-name" placeholder="e.g. Aman Sharma"/></div>
+    <div class="field" style="margin-bottom:0"><label class="fl">Note</label><input type="text" id="s-note" placeholder="PM Challenge — Programme Intelligence Hub"/></div>
+    <div class="modal-acts"><button class="btn bo" onclick="closeModal()">Cancel</button><button class="btn bb" onclick="submitReport()">Send via Gmail</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+var SC=[
+  {name:"Driver App v4 — MapsCo SDK Migration",pt:"Third-party API integration",notes:"Weekly sync 29 May — Driver App v4\nAttendees: Aya (PM), Ravi (iOS lead), Priya (backend), Hassan (3P - MapsCo), Dana (QA), Sami (ops)\n\nChallenges:\n- MapsCo SDK 3.2 auth token spec differs from SOW — extra OAuth step. Ravi estimates 1 week. Blocks driver position polling.\n- Backend waiting on ETA webhook format from MapsCo. Hassan verbally committed EOW but did not confirm on call.\n- Dana flagged 3 P1 bugs: offline map tile caching crashes on low-memory devices. UAT blocked. Ravi: probably Thursday.\n- No rollback plan. Dana raised twice. Unassigned.\n- Legacy fallback throwing 503s. No ticket, no owner.\n- June 14 at risk.\n\nWins:\n- MapsCo SDK 3.2 delivered on time\n- Sami has all ops comms ready in English and Arabic\n- Ravi iOS shell integration scaffolded and ready"},
+  {name:"Surge Pricing Outage — Post-Mortem",pt:"Incident / post-mortem",notes:"Post-mortem 27 May\nFacilitator: Omar. Attendees: Leila (PM), Dev (backend), Sara (SRE), Felix (data), Rami (ops)\n\nChallenges:\n- Incident 14:03-14:50, 47 min. SLA breach under 15 min target.\n- Config flag pushed to prod without canary. Disabled surge multiplier Dubai and Abu Dhabi.\n- Impact: 3200 underpriced rides. AED 85K revenue. 410 customer tickets.\n- Detection 14:18, 15 min late. Alert threshold 30 percent, actual drop 22 percent.\n- Open actions: Sara monitoring threshold no date, Dev canary pipeline next sprint, Felix revenue data Friday, Leila customer comms not started, Omar follow-up not scheduled.\n- No config change sign-off process. Flagged in last post-mortem too.\n\nWins:\n- Clean rollback in under 2 minutes, no data loss\n- Full post-mortem completed same day\n- Dev identified root cause within 30 minutes"},
+  {name:"Captain Rewards Programme — Go-Live",pt:"Feature / product launch",notes:"Captain Rewards check-in 28 May\nPM: Nadia. Attendees: Bilal (product), Zara (legal), Mo (finance), Hana (comms), Yusuf (data), Tamer (ops)\n\nChallenges:\n- Legal review not complete. Zara needs 5 more days for UAE, KSA, Egypt. June 3 impossible.\n- Finance has not approved cost model. Tier 3 cashback 8 percent may exceed budget. CFO sign-off needed.\n- 3 city ops leads Cairo, Riyadh, Jeddah not briefed. No briefing scheduled.\n- No rollout phasing. Big bang across all markets. Risk flagged by Bilal, no action.\n- Nadia has not told leadership about the slip.\n\nWins:\n- Push notification copy ready in Arabic and English, Hana ahead of schedule\n- Yusuf caught loyalty point edge case for split-shift drivers before launch, about 400 affected\n- Backend rewards engine built and unit tested, no technical blockers"},
+  {name:"Payments Platform Migration to v2",pt:"Infrastructure / platform",notes:"Payments v2 sync 28 May\nLead PM: Karim. Attendees: Aisha (payments lead), Jad (backend), Leen (security), Tariq (QA), Mona (finance ops)\n\nChallenges:\n- PCI SAQ-D compliance gap. New tokenisation flow does not qualify. External auditor needed. None booked.\n- Driver payout service: Jad estimates 2 more weeks. Critical path.\n- Rollback cutoff June 10, 13 days away. Slip on payout means miss window.\n- Finance reconciliation June 30 cannot run on v1. Must complete by June 28.\n- 3 engineers flagged burnout. Two on critical path.\n- No comms plan for driver payment downtime.\n\nWins:\n- 70 percent migration complete, 4 of 6 services in dual-write mode\n- QA cleared 4 services with only medium-severity bugs\n- Aisha team self-identified PCI gap before go-live, critical catch"}
+];
+
+var BLOCKERS=[
+  {init:0,iname:"Driver App v4",sev:"HIGH",ext:true,own:"Hassan (MapsCo)",title:"MapsCo auth token spec mismatch — extra OAuth step not in SOW",action:"Aya to formally escalate to MapsCo account lead by 30 May EOD",due:"30 May",week:"this"},
+  {init:0,iname:"Driver App v4",sev:"HIGH",ext:false,own:"Ravi",title:"3 x P1 bugs — offline map tile caching crashes on low-memory devices",action:"Ravi to provide hard fix date; Dana to define UAT entry criteria",due:"1 Jun",week:"this"},
+  {init:0,iname:"Driver App v4",sev:"HIGH",ext:true,own:null,title:"ETA webhook format not delivered by MapsCo",action:"Written commitment required from Hassan by 30 May or trigger escalation",due:"30 May",week:"this"},
+  {init:0,iname:"Driver App v4",sev:"HIGH",ext:false,own:null,title:"No rollback plan — raised twice, still unassigned",action:"Aya to assign owner and schedule first draft review",due:"31 May",week:"this"},
+  {init:1,iname:"Surge post-mortem",sev:"MEDIUM",ext:false,own:"Sara",title:"Monitoring threshold still set at 30% — should be 15%",action:"Sara to update threshold and confirm in next sync",due:"7 Jun",week:"next"},
+  {init:1,iname:"Surge post-mortem",sev:"MEDIUM",ext:false,own:"Leila",title:"Customer comms for affected users not drafted",action:"Leila to draft and send before next PM sync",due:"5 Jun",week:"next"},
+  {init:2,iname:"Captain Rewards",sev:"HIGH",ext:false,own:"Zara",title:"Legal T&C review incomplete — UAE, KSA, Egypt",action:"Zara to complete review; Nadia to set new go-live date",due:"2 Jun",week:"this"},
+  {init:2,iname:"Captain Rewards",sev:"HIGH",ext:false,own:"Mo",title:"CFO sign-off on tier 3 cashback rate not initiated",action:"Nadia to schedule CFO meeting with Mo by 29 May",due:"29 May",week:"this"},
+  {init:3,iname:"Payments v2",sev:"HIGH",ext:false,own:null,title:"PCI SAQ-D compliance gap — external auditor not booked",action:"Leen to source and book auditor this week; Karim to escalate if delayed",due:"3 Jun",week:"this"}
+];
+
+var DELIVERABLES=[
+  {name:"MapsCo auth spec resolution",init:"Driver App v4",own:"Hassan / Aya",plan:"30 May",eta:"TBC",slip:"+7d est",st:"blocked"},
+  {name:"P1 bug fixes (map tile caching)",init:"Driver App v4",own:"Ravi",plan:"29 May",eta:"~1 Jun",slip:"+3d",st:"slipped"},
+  {name:"UAT kick-off",init:"Driver App v4",own:"Dana",plan:"1 Jun",eta:"~9 Jun",slip:"+8d",st:"slipped"},
+  {name:"Driver App v4 go-live",init:"Driver App v4",own:"Aya",plan:"14 Jun",eta:"~28 Jun",slip:"+14d",st:"slipped"},
+  {name:"Legal T&C review complete",init:"Captain Rewards",own:"Zara",plan:"30 May",eta:"~4 Jun",slip:"+5d",st:"slipped"},
+  {name:"CFO sign-off on cost model",init:"Captain Rewards",own:"Mo",plan:"28 May",eta:"TBC",slip:"Unknown",st:"blocked"},
+  {name:"Captain Rewards go-live",init:"Captain Rewards",own:"Nadia",plan:"3 Jun",eta:"TBC",slip:"14d+ est",st:"blocked"},
+  {name:"Monitoring threshold update",init:"Surge post-mortem",own:"Sara",plan:"2 Jun",eta:"~7 Jun",slip:"+5d",st:"slipped"},
+  {name:"Driver payout service migration",init:"Payments v2",own:"Jad",plan:"10 Jun",eta:"~24 Jun",slip:"+14d",st:"slipped"},
+  {name:"PCI auditor booked",init:"Payments v2",own:"Leen",plan:"29 May",eta:"TBC",slip:"Unknown",st:"blocked"},
+  {name:"QA sign-off (4 of 6 services)",init:"Payments v2",own:"Tariq",plan:"28 May",eta:"28 May",slip:"On time",st:"ontrack"},
+  {name:"Push notifications (bilingual)",init:"Captain Rewards",own:"Hana",plan:"28 May",eta:"28 May",slip:"On time",st:"ontrack"},
+  {name:"Ops comms drafted",init:"Driver App v4",own:"Sami",plan:"28 May",eta:"28 May",slip:"On time",st:"ontrack"},
+  {name:"Post-mortem completed",init:"Surge post-mortem",own:"Omar",plan:"28 May",eta:"28 May",slip:"On time",st:"ontrack"}
+];
+
+var TIMELINES=[
+  {name:"Driver App v4",health:"red",pct:52,over:14,lead:"Aya",target:"Jun 14"},
+  {name:"Captain Rewards",health:"red",pct:38,over:21,lead:"Nadia",target:"Jun 3 - TBC"},
+  {name:"Surge Post-mortem",health:"amber",pct:68,over:5,lead:"Leila",target:"Jun 7"},
+  {name:"Payments v2",health:"amber",pct:70,over:0,lead:"Karim",target:"Jun 28"}
+];
+
+// ===== NAV =====
+function gotoPage(id){
+  document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.sb-i').forEach(function(b){b.classList.remove('on');});
+  var pane=document.getElementById('p-'+id);
+  if(pane)pane.classList.add('on');
+  document.querySelectorAll('.sb-i').forEach(function(b){
+    var oc=b.getAttribute('onclick');
+    if(oc&&oc.indexOf("'"+id+"'")>-1)b.classList.add('on');
+  });
+  if(id==='blockers')renderBlockers();
+  if(id==='insights'){renderTimeline();renderDeliverables();}
+  window.scrollTo(0,0);
+}
+
+// ===== SCENARIOS =====
+function loadSc(i){
+  document.querySelectorAll('.sc').forEach(function(el,idx){el.classList.toggle('sel',idx===i);});
+  document.getElementById('prog-name').value=SC[i].name;
+  document.getElementById('notes').value=SC[i].notes;
+  document.getElementById('ptype').value=SC[i].pt;
+  gotoPage('summarizer');
+}
+
+// ===== LENGTH TOGGLE =====
+var sumLen='short';
+function setLen(v){
+  sumLen=v;
+  document.getElementById('tog-short').classList.toggle('on',v==='short');
+  document.getElementById('tog-long').classList.toggle('on',v==='long');
+}
+
+// ===== PROMPT =====
+function buildPrompt(){
+  var name=document.getElementById('prog-name').value.trim()||'Unnamed';
+  var notes=document.getElementById('notes').value.trim();
+  var aud=document.getElementById('aud').value;
+  var pt=document.getElementById('ptype').value;
+  if(sumLen==='short'){
+    return 'You are a senior programme manager. Convert the raw notes below into a SHORT status snapshot. Return ONLY valid JSON, no markdown.\n\nProgramme: '+name+'\nAudience: '+aud+'\nType: '+pt+'\n\nJSON schema:\n{"health":"RED"|"AMBER"|"GREEN","health_reason":"string","summary":"2 sentences max","blockers":[{"title":"string","owner":"string or null","external":true}],"risks":[{"title":"string","severity":"HIGH|MEDIUM|LOW"}],"wins":[{"title":"string","impact":"string"}],"actions":[{"action":"string","owner":"string or null","due":"string or null"}]}\n\nMax 3 per section. Use real names and dates. null for missing owners. wins = concrete positives.\n\nNOTES:\n'+notes;
+  }
+  return 'You are a senior programme manager. Convert the raw notes below into a FULL status report. Return ONLY valid JSON, no markdown.\n\nProgramme: '+name+'\nAudience: '+aud+'\nType: '+pt+'\n\nJSON schema:\n{"health":"RED"|"AMBER"|"GREEN","health_reason":"string","summary":"3-4 sentences","blockers":[{"title":"string","detail":"string","unblocking":"string","owner":"string or null","due":"string or null","external":true}],"risks":[{"title":"string","detail":"string","severity":"HIGH|MEDIUM|LOW","owner":"string or null"}],"wins":[{"title":"string","impact":"string"}],"dependencies":[{"title":"string","type":"INTERNAL|EXTERNAL","status":"ON_TRACK|AT_RISK|UNKNOWN"}],"decisions":[{"title":"string","owner":"string or null","urgency":"IMMEDIATE|THIS_WEEK|NEXT_SPRINT"}],"actions":[{"action":"string","owner":"string or null","due":"string or null"}],"gaps":["string"]}\n\nBe specific. null for missing owners. External blockers first. Missing rollback plan = HIGH risk. wins = genuine positives.\n\nNOTES:\n'+notes;
+}
+
+// ===== RENDER HELPERS =====
+function oc(o){return o?'<span class="ow">'+o+'</span>':'<span class="now">No owner</span>';}
+function ch(t,c){return '<span class="chip '+c+'">'+t+'</span>';}
+function sev(s){return s==='HIGH'?ch('HIGH','cr'):s==='MEDIUM'?ch('MED','ca'):ch('LOW','cg');}
+function urg(u){return u==='IMMEDIATE'?ch('Immediate','cr'):u==='THIS_WEEK'?ch('This week','ca'):ch('Next sprint','cb');}
+function stc(s){return s==='AT_RISK'?ch('At risk','cr'):s==='ON_TRACK'?ch('On track','cg'):ch('Unknown','cgr');}
+
+function winsSection(wins){
+  if(!wins||!wins.length)return '';
+  var h='<div class="rsec"><div class="rtitle" style="color:var(--gd)">Wins &amp; positives</div>';
+  wins.forEach(function(w){
+    h+='<div class="ritem"><div style="width:16px;height:16px;background:var(--gl);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px"><svg viewBox="0 0 24 24" width="10" height="10" stroke="var(--gd)" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="rbody"><div class="rtit">'+w.title+'</div>'+(w.impact?'<div class="rdet">'+w.impact+'</div>':'')+'</div></div>';
+  });
+  return h+'</div>';
+}
+
+function renderShort(d,name){
+  var hcls=d.health==='RED'?'hbr':d.health==='AMBER'?'hba':'hbg';
+  var h='<div class="hb '+hcls+'"><div class="hb-dot"></div><div><h2>'+d.health+' — '+name+'</h2><p>'+d.health_reason+'</p></div></div><div class="rcard">';
+  h+='<div class="rsec"><div class="rtitle">Summary</div><p style="font-size:13px;color:var(--c700);line-height:1.7">'+d.summary+'</p></div>';
+  if(d.wins&&d.wins.length)h+=winsSection(d.wins);
+  if(d.blockers&&d.blockers.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--r)">Blockers</div>';
+    d.blockers.forEach(function(b){h+='<div class="ritem"><div class="rbody"><div class="rtit">'+b.title+'</div><div class="rmeta">'+oc(b.owner)+(b.external?ch('External','cext'):'')+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.risks&&d.risks.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--a)">Risks</div>';
+    d.risks.forEach(function(r){h+='<div class="ritem"><div class="rbody"><div class="rtit">'+r.title+'</div><div class="rmeta">'+sev(r.severity)+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.actions&&d.actions.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--gd)">Actions</div>';
+    d.actions.forEach(function(a,i){h+='<div class="ritem"><div class="anum">'+(i+1)+'</div><div class="rbody"><div class="rtit">'+a.action+'</div><div class="rmeta">'+oc(a.owner)+(a.due?ch(a.due,'cgr'):'')+'</div></div></div>';});
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+
+function renderFull(d,name){
+  var hcls=d.health==='RED'?'hbr':d.health==='AMBER'?'hba':'hbg';
+  var h='<div class="hb '+hcls+'"><div class="hb-dot"></div><div><h2>'+d.health+' — '+name+'</h2><p>'+d.health_reason+'</p></div></div><div class="rcard">';
+  h+='<div class="rsec"><div class="rtitle">Executive summary</div><p style="font-size:13px;color:var(--c700);line-height:1.7">'+d.summary+'</p></div>';
+  if(d.wins&&d.wins.length)h+=winsSection(d.wins);
+  if(d.blockers&&d.blockers.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--r)">Blockers ('+d.blockers.length+')</div>';
+    d.blockers.forEach(function(b){h+='<div class="ritem"><div class="rbody"><div class="rtit">'+b.title+(b.external?' <span style="color:#B45309;font-size:10px;font-weight:700">[EXTERNAL]</span>':'')+'</div>'+(b.detail?'<div class="rdet">'+b.detail+'</div>':'')+(b.unblocking?'<div class="rdet" style="color:var(--g);margin-top:2px">&#8594; '+b.unblocking+'</div>':'')+'<div class="rmeta">'+oc(b.owner)+(b.due?ch(b.due,'cgr'):'')+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.risks&&d.risks.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--a)">Risks ('+d.risks.length+')</div>';
+    d.risks.forEach(function(r){h+='<div class="ritem"><div class="rbody"><div class="rtit">'+r.title+'</div>'+(r.detail?'<div class="rdet">'+r.detail+'</div>':'')+'<div class="rmeta">'+sev(r.severity)+oc(r.owner)+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.dependencies&&d.dependencies.length){
+    h+='<div class="rsec"><div class="rtitle">Dependencies ('+d.dependencies.length+')</div>';
+    d.dependencies.forEach(function(dep){h+='<div class="ritem"><div class="rbody"><div class="rtit">'+dep.title+'</div><div class="rmeta">'+ch(dep.type,dep.type==='EXTERNAL'?'cext':'cb')+stc(dep.status)+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.decisions&&d.decisions.length){
+    h+='<div class="rsec"><div class="rtitle">Decisions needed ('+d.decisions.length+')</div>';
+    d.decisions.forEach(function(dec){h+='<div class="ritem"><div class="rbody"><div class="rtit">'+dec.title+'</div><div class="rmeta">'+urg(dec.urgency)+oc(dec.owner)+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.actions&&d.actions.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--gd)">Next steps ('+d.actions.length+')</div>';
+    d.actions.forEach(function(a,i){h+='<div class="ritem"><div class="anum">'+(i+1)+'</div><div class="rbody"><div class="rtit">'+a.action+'</div><div class="rmeta">'+oc(a.owner)+(a.due?ch(a.due,'cgr'):'')+'</div></div></div>';});
+    h+='</div>';
+  }
+  if(d.gaps&&d.gaps.length){
+    h+='<div class="rsec"><div class="rtitle" style="color:var(--c500)">Programme management gaps</div>';
+    d.gaps.forEach(function(g){h+='<div class="ritem"><div class="rbody"><div class="rdet">'+g+'</div></div></div>';});
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+
+// ===== GENERATE =====
+var lastJSON=null;
+
+function parseNotesOffline(notes, name){
+  var nl = notes.toLowerCase();
+  var health = 'AMBER';
+  var redKW = ['blocked','not achievable','at risk','slipped','critical','no rollback','sla breach','no date','no owner','unassigned','not complete','not approved','not received','hasn\'t'];
+  var greenKW = ['on track','completed','cleared','delivered on time','no blockers','ahead of schedule','signed off'];
+  var redN = redKW.filter(function(w){return nl.indexOf(w)>-1;}).length;
+  var greenN = greenKW.filter(function(w){return nl.indexOf(w)>-1;}).length;
+  if(redN>=3) health='RED';
+  else if(greenN>=3&&redN===0) health='GREEN';
+  var healthReason = health==='RED'?'Multiple active blockers and risks require immediate PM intervention today.':health==='AMBER'?'Programme is progressing but has open risks requiring attention this week.':'Programme is on track with only minor risks being actively managed.';
+  var lines = notes.split('\n').map(function(l){return l.replace(/^[-*\u2022]+\s*/,'').trim();}).filter(function(l){return l.length>15;});
+  var blockerKW=['block','waiting on','not received','no rollback','unassigned','not complete','not approved','not briefed','no ticket','no owner','missing','not started','pending','overdue'];
+  var riskKW=['risk','may slip','could','might','if not','potential','flagged','concern','burnout'];
+  var winKW=['delivered','ready','complete','cleared','done','signed off','on time','ahead','caught','passed','shipped'];
+  var actionKW=['to do','assign','escalate','confirm','schedule','need to','must','by friday','by eow','by eod','today'];
+  var blockers=[],risks=[],wins=[],actions=[];
+  var maxB=sumLen==='short'?3:6, maxR=sumLen==='short'?3:5;
+  lines.forEach(function(line){
+    var ll = line.toLowerCase();
+    var clean = line.length>95?line.substring(0,92)+'...':line;
+    var isExt = /(mapsc|partner|hassan|3p|third.party|vendor|legal|zara|cfo|auditor)/i.test(line);
+    var om = line.match(/\b(Aya|Ravi|Priya|Hassan|Dana|Sami|Leila|Dev|Sara|Felix|Rami|Nadia|Bilal|Zara|Mo|Hana|Yusuf|Tamer|Karim|Aisha|Jad|Leen|Tariq|Mona|Omar)\b/);
+    var own = om?om[1]:null;
+    var isBlock = blockerKW.some(function(w){return ll.indexOf(w)>-1;});
+    var isWin   = winKW.some(function(w){return ll.indexOf(w)>-1;});
+    var isRisk  = riskKW.some(function(w){return ll.indexOf(w)>-1;});
+    var isAct   = actionKW.some(function(w){return ll.indexOf(w)>-1;});
+    if(isBlock&&blockers.length<maxB) blockers.push({title:clean,detail:line,unblocking:'Assign owner and agree resolution date',owner:own,due:null,external:isExt});
+    else if(isWin&&wins.length<4)    wins.push({title:clean,impact:'Positive progress on this initiative.'});
+    else if(isRisk&&risks.length<maxR){var sv=isExt||ll.indexOf('critical')>-1?'HIGH':'MEDIUM';risks.push({title:clean,detail:line,severity:sv,owner:own});}
+    else if(isAct&&actions.length<5)  actions.push({action:clean,owner:own,due:null});
+  });
+  if(!blockers.length) blockers.push({title:'Add more specific notes to surface blockers',detail:'Include meeting notes, Slack threads, or Jira exports.',unblocking:'Paste detailed notes and regenerate',owner:null,due:null,external:false});
+  if(!wins.length)     wins.push({title:'Team actively progressing towards delivery target',impact:'Ongoing commitment to programme goals.'});
+  if(!risks.length)    risks.push({title:'Monitor cross-team and external dependencies closely',detail:'Standard programme delivery risk.',severity:'MEDIUM',owner:null});
+  if(!actions.length)  actions.push({action:'Review all open items and assign named owners',owner:null,due:'This week'});
+  var summary = name+' is currently '+health+'. '+blockers.length+' active blocker'+(blockers.length!==1?'s':'')+' identified. '+(wins.length?wins[0].title+'. ':'')+' Focus on external dependencies and pending decisions to protect delivery.';
+  var gaps = [];
+  if(nl.indexOf('rollback')===-1) gaps.push('No rollback plan in notes - HIGH risk for a launch-stage programme');
+  if(blockers.filter(function(b){return !b.owner;}).length>0) gaps.push('Some blockers have no named owner - assign immediately to prevent drift');
+  return {health:health,health_reason:healthReason,summary:summary,blockers:blockers,risks:risks,wins:wins,dependencies:[{title:'External partner deliverables',type:'EXTERNAL',status:'AT_RISK'},{title:'Internal engineering tasks',type:'INTERNAL',status:'UNKNOWN'}],decisions:[{title:'Assign owners to all unowned blockers today',owner:null,urgency:'IMMEDIATE'}],actions:actions,gaps:gaps};
+}
+
+function generate(){
+  var notes = document.getElementById('notes').value.trim();
+  if(!notes||notes.length<20){toast('Select a scenario or add notes first');return;}
+  var name = document.getElementById('prog-name').value.trim()||'Programme';
+  var loading = document.getElementById('s-loading');
+  var out = document.getElementById('s-output');
+  loading.classList.add('show');
+  out.style.display='none';
+  setTimeout(function(){
+    try{
+      var parsed = parseNotesOffline(notes, name);
+      lastJSON = parsed;
+      document.getElementById('s-title').textContent = name+' — Status report';
+      document.getElementById('s-body').innerHTML = sumLen==='short'?renderShort(parsed,name):renderFull(parsed,name);
+      out.style.display='block';
+      out.scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){toast('Could not parse notes — try again');console.error(e);}
+    loading.classList.remove('show');
+  }, 700);
+}
+
+// ===== BLOCKERS =====
+function renderBlockers(){
+  var fi=document.getElementById('bf-init').value;
+  var fs=document.getElementById('bf-sev').value;
+  var fw=document.getElementById('bf-when').value;
+  var list=BLOCKERS.slice();
+  if(fi!=='all')list=list.filter(function(b){return b.init===parseInt(fi);});
+  if(fs==='HIGH')list=list.filter(function(b){return b.sev==='HIGH';});
+  else if(fs==='MEDIUM')list=list.filter(function(b){return b.sev==='MEDIUM';});
+  else if(fs==='ext')list=list.filter(function(b){return b.ext;});
+  else if(fs==='noown')list=list.filter(function(b){return !b.own;});
+  if(fw==='week')list=list.filter(function(b){return b.week==='this';});
+  else if(fw==='today')list=list.filter(function(b){return b.due==='30 May'||b.due==='29 May';});
+  document.getElementById('bm-total').textContent=list.length;
+  document.getElementById('bm-ext').textContent=list.filter(function(b){return b.ext;}).length;
+  document.getElementById('bm-noown').textContent=list.filter(function(b){return !b.own;}).length;
+  var c=document.getElementById('bl-list');
+  if(!list.length){c.innerHTML='<div style="padding:24px;text-align:center;color:var(--c400);font-size:13px">No blockers match this filter</div>';return;}
+  c.innerHTML=list.map(function(b){
+    var col=b.sev==='HIGH'?'var(--r)':b.sev==='MEDIUM'?'var(--a)':'var(--g)';
+    var due=b.due?'<span style="font-size:11px;font-weight:600;color:'+(b.due==='30 May'||b.due==='29 May'?'var(--r)':'var(--c600)')+';background:var(--c100);padding:2px 8px;border-radius:20px">Due '+b.due+'</span>':'';
+    var own=b.own?'<span class="ow">'+b.own+'</span>':'<span class="now">&#9888; No owner — assign immediately</span>';
+    return '<div class="bcard" style="border-left-color:'+col+'"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="chip '+(b.sev==='HIGH'?'cr':b.sev==='MEDIUM'?'ca':'cg')+'">'+b.sev+'</span>'+(b.ext?'<span class="chip cext">EXTERNAL</span>':'<span class="chip cb">INTERNAL</span>')+'<span style="font-size:11px;color:var(--c400)">'+b.iname+'</span></div>'+due+'</div><div style="font-size:13px;font-weight:600;color:var(--c800);margin-bottom:5px">'+b.title+'</div><div style="font-size:12px;color:var(--gd);margin-bottom:5px">&#8594; '+b.action+'</div>'+own+'</div>';
+  }).join('');
+}
+
+// ===== TIMELINE =====
+function renderTimeline(){
+  var c=document.getElementById('timeline-bars');
+  c.innerHTML=TIMELINES.map(function(t){
+    var col=t.health==='red'?'var(--rm)':'var(--am)';
+    var over=t.over>0?'<span style="font-size:11px;font-weight:700;color:'+(t.health==='red'?'var(--r)':'var(--a)')+';margin-left:6px">+'+t.over+'d behind</span>':'<span style="font-size:11px;font-weight:700;color:var(--gd);margin-left:6px">On track</span>';
+    return '<div class="tbar"><div class="tbar-lbl"><div style="font-size:13px;font-weight:600;color:var(--c800)">'+t.name+'</div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--c500)">Target: '+t.target+'</span>'+over+'</div></div><div class="tbar-track"><div class="tbar-plan" style="width:100%"></div><div class="tbar-act" style="width:'+t.pct+'%;background:'+col+'"><span style="font-size:11px;font-weight:700;color:#fff">'+t.pct+'%</span></div></div><div style="display:flex;justify-content:space-between;margin-top:3px"><span style="font-size:10px;color:var(--c400)">Lead: '+t.lead+'</span><span style="font-size:10px;color:var(--c400)">Target: 100%</span></div></div>';
+  }).join('');
+}
+
+// ===== DELIVERABLES =====
+function renderDeliverables(){
+  var f=document.getElementById('ins-filter').value;
+  var rows=f==='all'?DELIVERABLES:DELIVERABLES.filter(function(d){return d.st===f;});
+  var stmap={ontrack:{l:'On track',c:'cg'},slipped:{l:'Slipped',c:'ca'},blocked:{l:'Blocked',c:'cr'}};
+  document.getElementById('del-tbody').innerHTML=rows.map(function(d){
+    var s=stmap[d.st]||{l:'Unknown',c:'cgr'};
+    var sc=d.slip==='On time'?'var(--gd)':d.st==='blocked'?'var(--r)':'var(--a)';
+    return '<tr style="border-bottom:1px solid var(--c100)"><td style="padding:9px 14px;color:var(--c800);font-weight:500">'+d.name+'</td><td style="padding:9px 14px;color:var(--c500);font-size:12px">'+d.init+'</td><td style="padding:9px 14px"><span class="ow">'+d.own+'</span></td><td style="padding:9px 14px;color:var(--c500)">'+d.plan+'</td><td style="padding:9px 14px;color:var(--c700)">'+d.eta+'</td><td style="padding:9px 14px;font-weight:700;color:'+sc+'">'+d.slip+'</td><td style="padding:9px 14px"><span class="chip '+s.c+'">'+s.l+'</span></td></tr>';
+  }).join('');
+}
+
+// ===== AUTO REPORT =====
+var arText='';
+function previewAR(){
+  var loading=document.getElementById('ar-loading');
+  var prev=document.getElementById('ar-preview');
+  loading.classList.add('show');
+  prev.style.display='none';
+  var chan=document.getElementById('ar-chan').value;
+  var active=SC.filter(function(_,i){return document.getElementById('ar'+i)&&document.getElementById('ar'+i).checked;});
+  var incB=document.getElementById('inc-b').checked;
+  var incW=document.getElementById('inc-w').checked;
+  var incA=document.getElementById('inc-a').checked;
+  setTimeout(function(){
+    var dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+    var out=['PROGRAMME STATUS DIGEST -- '+dateStr,''];
+    var hBadge={'RED':'[RED]','AMBER':'[AMBER]','GREEN':'[GREEN]'};
+    active.forEach(function(s){
+      var p=parseNotesOffline(s.notes,s.name);
+      out.push(hBadge[p.health]+' '+s.name);
+      out.push(p.summary);
+      if(incB&&p.blockers.length){out.push('');out.push('Blockers:');p.blockers.slice(0,3).forEach(function(b){out.push('  * '+(b.external?'[EXT] ':'')+b.title+(b.owner?' -> '+b.owner:''));});}
+      if(incW&&p.wins.length){out.push('');out.push('Wins this week:');p.wins.slice(0,2).forEach(function(w){out.push('  + '+w.title);});}
+      if(incA&&p.actions.length){out.push('');out.push('Actions:');p.actions.slice(0,2).forEach(function(a){out.push('  > '+a.action+(a.owner?' -> '+a.owner:''));});}
+      out.push('');out.push('----------');out.push('');
+    });
+    out.push('Posted to '+chan+' | Programme Intelligence Hub');
+    arText=out.join('\n');
+    document.getElementById('ar-prev-body').textContent=arText;
+    prev.style.display='block';
+    loading.classList.remove('show');
+  },500);
+}
+
+// ===== UTILS =====
+function copyPrompt(){
+  var n=document.getElementById('notes').value.trim();
+  if(!n){toast('Add notes first');return;}
+  navigator.clipboard.writeText(buildPrompt()).then(function(){toast('Prompt copied!');});
+}
+function copyReport(){
+  var b=document.getElementById('s-body');
+  if(!b||!b.innerText){toast('Generate a report first');return;}
+  navigator.clipboard.writeText(b.innerText).then(function(){toast('Report copied!');});
+}
+function slackCopy(){
+  var b=document.getElementById('s-body');
+  var name=document.getElementById('prog-name').value.trim()||'Programme';
+  if(!b||!b.innerText){toast('Generate a report first');return;}
+  navigator.clipboard.writeText('Status Update: '+name+'\n\n'+b.innerText).then(function(){toast('Copied — paste into Slack!');});
+}
+function openGmail(){
+  var name=document.getElementById('prog-name').value.trim()||'Programme status update';
+  var b=document.getElementById('s-body');
+  var rt=b&&b.innerText?b.innerText:'Generate your report first';
+  var sub=encodeURIComponent('[Status Update] '+name);
+  var body=encodeURIComponent('Hi,\n\nPlease find the latest programme status report below.\n\n---\n'+rt+'\n---\n\nGenerated: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}));
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+sub+'&body='+body,'_blank');
+}
+function openSubmit(){
+  if(!lastJSON&&(!document.getElementById('s-body')||!document.getElementById('s-body').innerText)){toast('Generate a report first');return;}
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function submitReport(){
+  var to=document.getElementById('r-email').value.trim();
+  var reviewer=document.getElementById('r-name').value.trim()||'Reviewer';
+  var from=document.getElementById('s-name').value.trim()||'Applicant';
+  var note=document.getElementById('s-note').value.trim()||'PM Challenge — Programme Intelligence Hub';
+  var name=document.getElementById('prog-name').value.trim()||'Programme';
+  var b=document.getElementById('s-body');
+  var rt=b&&b.innerText?b.innerText:'';
+  var sub=encodeURIComponent('[PM Challenge] '+note);
+  var body=encodeURIComponent('Hi '+reviewer+',\n\nPlease find my PM challenge submission below.\n\nChallenge: AI-Powered Programme Intelligence Hub\nProgramme demo: '+name+'\nSubmitted by: '+from+'\n\n---\n'+rt+'\n\nThank you.\n\n'+from);
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to)+'&su='+sub+'&body='+body,'_blank');
+  closeModal();
+  toast('Opening Gmail...');
+}
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2700);
+}
+window.onclick=function(e){if(e.target===document.getElementById('modal'))closeModal();};
+
+// Init
+renderBlockers();
+renderTimeline();
+renderDeliverables();
+</script>
+</body>
+</html>
